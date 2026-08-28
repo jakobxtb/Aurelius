@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-import time
 import logging
+import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from aurelius.api.routes import analytics, backtest, data, health, portfolio
 from aurelius.config import get_settings
-from aurelius.api.routes import portfolio, analytics, backtest, data, health
 
 logger = logging.getLogger(__name__)
 

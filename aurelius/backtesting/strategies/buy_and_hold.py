@@ -8,7 +8,10 @@ This serves as a benchmark for more complex strategies.
 
 from __future__ import annotations
 
-import pandas as pd
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 from aurelius.backtesting.engine import BacktestStrategy, Order, Position
 from aurelius.models.backtest import SignalType

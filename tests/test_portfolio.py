@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
+
 import numpy as np
 import pandas as pd
 import pytest
 
 from aurelius.analytics.calculator import PortfolioCalculator
 from aurelius.models.portfolio import Asset, Portfolio, Position, Trade, TradeSide
-from decimal import Decimal
 
 
 class TestPortfolioModels:
@@ -188,6 +189,7 @@ class TestPositionSizing:
     def test_zero_price(self):
         """Zero price should result in zero quantity."""
         from aurelius.backtesting.engine import BacktestStrategy
+
         strategy = BacktestStrategy()
         qty = strategy.position_size(0.0, 100_000)
         assert qty == 0.0
@@ -195,12 +197,14 @@ class TestPositionSizing:
     def test_negative_equity(self):
         """Negative equity should result in negative or zero quantity."""
         from aurelius.backtesting.engine import BacktestStrategy
+
         strategy = BacktestStrategy()
         qty = strategy.position_size(100.0, -10_000)
         assert qty <= 0.0
 
     def test_normal_position_size(self):
         from aurelius.backtesting.engine import BacktestStrategy
+
         strategy = BacktestStrategy()
         qty = strategy.position_size(100.0, 100_000)
         assert qty == pytest.approx(1000.0)

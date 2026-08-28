@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from httpx import AsyncClient, ASGITransport
+from httpx import ASGITransport, AsyncClient
 
 from aurelius.api.app import create_app
 
@@ -93,8 +93,20 @@ class TestPortfolioEndpoints:
         portfolio = {
             "name": "Test Portfolio",
             "positions": [
-                {"symbol": "AAPL", "name": "Apple", "quantity": 100, "avg_cost_basis": 150, "current_price": 160},
-                {"symbol": "MSFT", "name": "Microsoft", "quantity": 50, "avg_cost_basis": 300, "current_price": 320},
+                {
+                    "symbol": "AAPL",
+                    "name": "Apple",
+                    "quantity": 100,
+                    "avg_cost_basis": 150,
+                    "current_price": 160,
+                },
+                {
+                    "symbol": "MSFT",
+                    "name": "Microsoft",
+                    "quantity": 50,
+                    "avg_cost_basis": 300,
+                    "current_price": 320,
+                },
             ],
         }
         response = await client.post("/api/v1/portfolio/analyze", json=portfolio)

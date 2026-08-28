@@ -2,20 +2,18 @@
 
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 import pytest
 
-from aurelius.backtesting.engine import BacktestEngine, BacktestStrategy, Order, Position
+from aurelius.backtesting.engine import BacktestEngine, Position
 from aurelius.backtesting.strategies import (
-    BuyAndHoldStrategy,
-    SMACrossoverStrategy,
-    RSIMeanReversionStrategy,
-    VolatilitySizingStrategy,
-    get_strategy,
     STRATEGY_REGISTRY,
+    BuyAndHoldStrategy,
+    RSIMeanReversionStrategy,
+    SMACrossoverStrategy,
+    get_strategy,
 )
-from aurelius.models.backtest import BacktestConfig, SignalType
+from aurelius.models.backtest import BacktestConfig
 
 
 class TestBacktestEngine:
@@ -24,7 +22,10 @@ class TestBacktestEngine:
     def test_empty_data_returns_empty(self, sample_ohlcv):
         """Empty data should return empty result."""
         config = BacktestConfig(
-            strategy="test", symbol="TEST", start_date="2023-01-01", end_date="2023-12-31",
+            strategy="test",
+            symbol="TEST",
+            start_date="2023-01-01",
+            end_date="2023-12-31",
         )
         engine = BacktestEngine(config)
         result = engine.run(pd.DataFrame(), BuyAndHoldStrategy())
@@ -34,7 +35,10 @@ class TestBacktestEngine:
     def test_single_bar_returns(self, sample_ohlcv):
         """Single bar should return empty result."""
         config = BacktestConfig(
-            strategy="test", symbol="TEST", start_date="2023-01-01", end_date="2023-01-01",
+            strategy="test",
+            symbol="TEST",
+            start_date="2023-01-01",
+            end_date="2023-01-01",
         )
         engine = BacktestEngine(config)
         result = engine.run(sample_ohlcv.head(1), BuyAndHoldStrategy())
@@ -43,12 +47,18 @@ class TestBacktestEngine:
     def test_commission_deducted(self, sample_ohlcv):
         """Commission should reduce equity."""
         config_no_comm = BacktestConfig(
-            strategy="test", symbol="TEST", start_date="2023-01-01",
-            end_date="2023-12-31", commission=0.0,
+            strategy="test",
+            symbol="TEST",
+            start_date="2023-01-01",
+            end_date="2023-12-31",
+            commission=0.0,
         )
         config_with_comm = BacktestConfig(
-            strategy="test", symbol="TEST", start_date="2023-01-01",
-            end_date="2023-12-31", commission=0.01,
+            strategy="test",
+            symbol="TEST",
+            start_date="2023-01-01",
+            end_date="2023-12-31",
+            commission=0.01,
         )
         engine_no = BacktestEngine(config_no_comm)
         engine_yes = BacktestEngine(config_with_comm)
@@ -61,7 +71,9 @@ class TestBacktestEngine:
     def test_equity_curve_length(self, sample_ohlcv):
         """Equity curve should have same length as input data."""
         config = BacktestConfig(
-            strategy="test", symbol="TEST", start_date="2023-01-01",
+            strategy="test",
+            symbol="TEST",
+            start_date="2023-01-01",
             end_date="2023-12-31",
         )
         engine = BacktestEngine(config)
@@ -71,8 +83,11 @@ class TestBacktestEngine:
     def test_initial_capital_preserved(self, sample_ohlcv):
         """Equity curve should start at initial capital."""
         config = BacktestConfig(
-            strategy="test", symbol="TEST", start_date="2023-01-01",
-            end_date="2023-12-31", initial_capital=50_000,
+            strategy="test",
+            symbol="TEST",
+            start_date="2023-01-01",
+            end_date="2023-12-31",
+            initial_capital=50_000,
         )
         engine = BacktestEngine(config)
         result = engine.run(sample_ohlcv, BuyAndHoldStrategy())
@@ -85,7 +100,9 @@ class TestStrategies:
     def test_buy_and_hold_single_trade(self, sample_ohlcv):
         """Buy and hold should execute exactly one trade."""
         config = BacktestConfig(
-            strategy="buy-and-hold", symbol="TEST", start_date="2023-01-01",
+            strategy="buy-and-hold",
+            symbol="TEST",
+            start_date="2023-01-01",
             end_date="2023-12-31",
         )
         engine = BacktestEngine(config)
@@ -96,7 +113,9 @@ class TestStrategies:
     def test_sma_crossover_produces_trades(self, sample_ohlcv):
         """SMA crossover should produce trades."""
         config = BacktestConfig(
-            strategy="sma-cross", symbol="TEST", start_date="2023-01-01",
+            strategy="sma-cross",
+            symbol="TEST",
+            start_date="2023-01-01",
             end_date="2023-12-31",
         )
         strategy = SMACrossoverStrategy({"fast_period": 10, "slow_period": 30})
@@ -107,7 +126,9 @@ class TestStrategies:
     def test_rsi_reversion_produces_trades(self, sample_ohlcv):
         """RSI strategy should produce trades in volatile data."""
         config = BacktestConfig(
-            strategy="rsi-reversion", symbol="TEST", start_date="2023-01-01",
+            strategy="rsi-reversion",
+            symbol="TEST",
+            start_date="2023-01-01",
             end_date="2023-12-31",
         )
         strategy = RSIMeanReversionStrategy({"rsi_period": 7, "oversold": 30, "overbought": 70})
@@ -167,7 +188,9 @@ class TestBacktestResults:
     def test_metrics_populated(self, sample_ohlcv):
         """Run should produce non-zero metrics."""
         config = BacktestConfig(
-            strategy="buy-and-hold", symbol="TEST", start_date="2023-01-01",
+            strategy="buy-and-hold",
+            symbol="TEST",
+            start_date="2023-01-01",
             end_date="2023-12-31",
         )
         engine = BacktestEngine(config)
@@ -179,7 +202,9 @@ class TestBacktestResults:
     def test_max_drawdown_negative(self, sample_ohlcv):
         """Max drawdown should be non-positive."""
         config = BacktestConfig(
-            strategy="buy-and-hold", symbol="TEST", start_date="2023-01-01",
+            strategy="buy-and-hold",
+            symbol="TEST",
+            start_date="2023-01-01",
             end_date="2023-12-31",
         )
         engine = BacktestEngine(config)

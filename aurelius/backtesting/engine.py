@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from decimal import Decimal
 
 import numpy as np
 import pandas as pd
@@ -179,12 +178,16 @@ class BacktestEngine:
 
         for i in range(len(data)):
             current_price = float(data["Close"].iloc[i])
-            current_date = str(data.index[i].date()) if hasattr(data.index[i], "date") else str(data.index[i])
+            current_date = (
+                str(data.index[i].date()) if hasattr(data.index[i], "date") else str(data.index[i])
+            )
 
             # Update position
             position.current_price = current_price
             if not position.is_flat:
-                position.unrealized_pnl = (current_price - position.avg_entry_price) * position.quantity
+                position.unrealized_pnl = (
+                    current_price - position.avg_entry_price
+                ) * position.quantity
 
             # Calculate equity
             equity = cash + position.market_value
@@ -205,9 +208,9 @@ class BacktestEngine:
                         total_qty = position.quantity + trade.quantity
                         if total_qty > 0:
                             position.avg_entry_price = (
-                                (position.avg_entry_price * position.quantity + trade.price * trade.quantity)
-                                / total_qty
-                            )
+                                position.avg_entry_price * position.quantity
+                                + trade.price * trade.quantity
+                            ) / total_qty
                         position.quantity = total_qty
 
                     elif signal.signal == SignalType.SELL:
@@ -233,9 +236,7 @@ class BacktestEngine:
             )
 
         # Calculate performance metrics
-        result = self._calculate_results(
-            equity_curve, trades, benchmark_data, strategy
-        )
+        result = self._calculate_results(equity_curve, trades, benchmark_data, strategy)
 
         logger.info(
             "Backtest complete: %.2f%% return, Sharpe=%.2f, MaxDD=%.2f%%, %d trades",
@@ -374,9 +375,7 @@ class BacktestEngine:
 
         # Benchmark return
         if benchmark_returns is not None and len(benchmark_returns) > 0:
-            result.benchmark_return = float(
-                (1 + benchmark_returns).prod() - 1
-            )
+            result.benchmark_return = float((1 + benchmark_returns).prod() - 1)
 
         # Final equity
         result.final_equity = equity_curve[-1].equity

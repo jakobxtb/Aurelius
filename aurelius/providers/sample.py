@@ -150,12 +150,8 @@ def _generate_ohlcv(
     intra_vol = daily_vol * 0.3
     open_prices = close_prices * np.exp(rng.normal(0, intra_vol, n_days))
 
-    highs = np.maximum(open_prices, close_prices) * (
-        1 + np.abs(rng.normal(0, intra_vol, n_days))
-    )
-    lows = np.minimum(open_prices, close_prices) * (
-        1 - np.abs(rng.normal(0, intra_vol, n_days))
-    )
+    highs = np.maximum(open_prices, close_prices) * (1 + np.abs(rng.normal(0, intra_vol, n_days)))
+    lows = np.minimum(open_prices, close_prices) * (1 - np.abs(rng.normal(0, intra_vol, n_days)))
 
     # Ensure OHLC consistency
     highs = np.maximum(highs, np.maximum(open_prices, close_prices))
@@ -235,7 +231,11 @@ class SampleDataProvider(MarketDataProvider):
         """Return list of available sample assets."""
         results = []
         for sym, params in SAMPLE_ASSETS.items():
-            if search and search.upper() not in sym and search.upper() not in params["name"].upper():
+            if (
+                search
+                and search.upper() not in sym
+                and search.upper() not in params["name"].upper()
+            ):
                 continue
             results.append(
                 {

@@ -1,8 +1,8 @@
 """Built-in backtesting strategies."""
 
 from aurelius.backtesting.strategies.buy_and_hold import BuyAndHoldStrategy
-from aurelius.backtesting.strategies.sma_crossover import SMACrossoverStrategy
 from aurelius.backtesting.strategies.rsi_reversion import RSIMeanReversionStrategy
+from aurelius.backtesting.strategies.sma_crossover import SMACrossoverStrategy
 from aurelius.backtesting.strategies.volatility_sizing import VolatilitySizingStrategy
 
 STRATEGY_REGISTRY: dict[str, type] = {
@@ -33,10 +33,10 @@ def get_strategy(name: str, params: dict | None = None) -> object:
 
 
 __all__ = [
-    "BuyAndHoldStrategy",
-    "SMACrossoverStrategy",
-    "RSIMeanReversionStrategy",
-    "VolatilitySizingStrategy",
     "STRATEGY_REGISTRY",
+    "BuyAndHoldStrategy",
+    "RSIMeanReversionStrategy",
+    "SMACrossoverStrategy",
+    "VolatilitySizingStrategy",
     "get_strategy",
 ]

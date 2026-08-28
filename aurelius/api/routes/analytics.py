@@ -87,7 +87,7 @@ def _fetch_returns(
     returns_df = pd.DataFrame(asset_returns)
 
     if weights and len(weights) == len(symbols):
-        weight_dict = dict(zip(symbols, weights))
+        weight_dict = dict(zip(symbols, weights, strict=True))
     else:
         # Equal weight
         weight_dict = {s: 1.0 / len(symbols) for s in symbols}
@@ -106,20 +106,18 @@ def _fetch_returns(
 async def calculate_metrics(request: MetricsRequest):
     """Calculate portfolio performance metrics."""
     end = date.fromisoformat(request.end_date) if request.end_date else date.today()
-    start = date.fromisoformat(request.start_date) if request.start_date else end - timedelta(days=365)
+    start = (
+        date.fromisoformat(request.start_date) if request.start_date else end - timedelta(days=365)
+    )
 
     try:
-        portfolio_returns, _ = _fetch_returns(
-            request.symbols, request.weights, start, end
-        )
+        portfolio_returns, _ = _fetch_returns(request.symbols, request.weights, start, end)
 
         # Benchmark returns
         benchmark_returns = None
         if request.benchmark:
             try:
-                bench_df = sample_provider.get_historical_prices(
-                    request.benchmark, start, end
-                )
+                bench_df = sample_provider.get_historical_prices(request.benchmark, start, end)
                 benchmark_returns = bench_df["Close"].pct_change().dropna()
             except Exception:
                 pass
@@ -153,14 +151,16 @@ async def calculate_metrics(request: MetricsRequest):
         raise
     except Exception as e:
         logger.error("Error calculating metrics: %s", e)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from None
 
 
 @router.post("/analytics/risk", response_model=RiskReportResponse)
 async def risk_report(request: MetricsRequest):
     """Generate comprehensive risk report."""
     end = date.fromisoformat(request.end_date) if request.end_date else date.today()
-    start = date.fromisoformat(request.start_date) if request.start_date else end - timedelta(days=365)
+    start = (
+        date.fromisoformat(request.start_date) if request.start_date else end - timedelta(days=365)
+    )
 
     try:
         portfolio_returns, asset_returns = _fetch_returns(
@@ -171,16 +171,14 @@ async def risk_report(request: MetricsRequest):
         benchmark_returns = None
         if request.benchmark:
             try:
-                bench_df = sample_provider.get_historical_prices(
-                    request.benchmark, start, end
-                )
+                bench_df = sample_provider.get_historical_prices(request.benchmark, start, end)
                 benchmark_returns = bench_df["Close"].pct_change().dropna()
             except Exception:
                 pass
 
         # Weights
         if request.weights and len(request.weights) == len(request.symbols):
-            weights = dict(zip(request.symbols, request.weights))
+            weights = dict(zip(request.symbols, request.weights, strict=True))
         else:
             weights = {s: 1.0 / len(request.symbols) for s in request.symbols}
 
@@ -212,7 +210,7 @@ async def risk_report(request: MetricsRequest):
         raise
     except Exception as e:
         logger.error("Error generating risk report: %s", e)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from None
 
 
 @router.get("/analytics/var")

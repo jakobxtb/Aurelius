@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import date, timedelta
 import logging
+from datetime import date, timedelta
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
@@ -72,15 +72,8 @@ async def get_historical_prices(
     p = _get_provider(provider)
 
     try:
-        if end_date:
-            end = date.fromisoformat(end_date)
-        else:
-            end = date.today()
-
-        if start_date:
-            start = date.fromisoformat(start_date)
-        else:
-            start = end - timedelta(days=365)
+        end = date.fromisoformat(end_date) if end_date else date.today()
+        start = date.fromisoformat(start_date) if start_date else end - timedelta(days=365)
 
         df = p.get_historical_prices(symbol, start, end)
 
@@ -92,10 +85,10 @@ async def get_historical_prices(
         return OHLCVResponse(symbol=symbol, data=data, count=len(data))
 
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from None
     except Exception as e:
         logger.error("Error fetching prices for %s: %s", symbol, e)
-        raise HTTPException(status_code=500, detail=f"Failed to fetch data: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to fetch data: {e}") from None
 
 
 @router.get("/price/{symbol}", response_model=CurrentPriceResponse)
@@ -114,7 +107,9 @@ async def get_current_price(
             provider="sample" if isinstance(p, SampleDataProvider) else "yahoo",
         )
     except Exception as e:
-        raise HTTPException(status_code=404, detail=f"Price not available for {symbol}: {e}")
+        raise HTTPException(
+            status_code=404, detail=f"Price not available for {symbol}: {e}"
+        ) from None
 
 
 @router.get("/provider/status")

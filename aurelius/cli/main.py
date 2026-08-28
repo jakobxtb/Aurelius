@@ -14,10 +14,9 @@ import sys
 from datetime import date, timedelta
 
 import click
+from rich import box
 from rich.console import Console
 from rich.table import Table
-from rich.panel import Panel
-from rich import box
 
 console = Console()
 
@@ -47,9 +46,20 @@ def cli():
 @click.option("--oversold", default=30, help="RSI oversold level (rsi-reversion)")
 @click.option("--overbought", default=70, help="RSI overbought level (rsi-reversion)")
 def backtest(
-    strategy, symbol, start, end, capital, commission, slippage,
-    benchmark, json_output, fast_period, slow_period, rsi_period,
-    oversold, overbought,
+    strategy,
+    symbol,
+    start,
+    end,
+    capital,
+    commission,
+    slippage,
+    benchmark,
+    json_output,
+    fast_period,
+    slow_period,
+    rsi_period,
+    oversold,
+    overbought,
 ):
     """Run a backtest with the specified strategy."""
     from aurelius.backtesting.engine import BacktestEngine
@@ -61,7 +71,7 @@ def backtest(
     end_date = date.fromisoformat(end) if end else date.today()
     start_date = date.fromisoformat(start) if start else end_date - timedelta(days=365)
 
-    console.print(f"\n[bold blue]Aurelius Backtest[/bold blue]")
+    console.print("\n[bold blue]Aurelius Backtest[/bold blue]")
     console.print(f"Strategy: [cyan]{strategy}[/cyan] | Symbol: [cyan]{symbol}[/cyan]")
     console.print(f"Period: {start_date} to {end_date} | Capital: ${capital:,.0f}\n")
 
@@ -101,16 +111,21 @@ def backtest(
         sys.exit(1)
 
     if json_output:
-        click.echo(json.dumps({
-            "strategy": strategy,
-            "symbol": symbol,
-            "total_return": result.total_return,
-            "annualized_return": result.annualized_return,
-            "sharpe_ratio": result.sharpe_ratio,
-            "max_drawdown": result.max_drawdown,
-            "total_trades": result.total_trades,
-            "final_equity": result.final_equity,
-        }, indent=2))
+        click.echo(
+            json.dumps(
+                {
+                    "strategy": strategy,
+                    "symbol": symbol,
+                    "total_return": result.total_return,
+                    "annualized_return": result.annualized_return,
+                    "sharpe_ratio": result.sharpe_ratio,
+                    "max_drawdown": result.max_drawdown,
+                    "total_trades": result.total_trades,
+                    "final_equity": result.final_equity,
+                },
+                indent=2,
+            )
+        )
         return
 
     # Display results
@@ -183,16 +198,17 @@ def backtest(
 @click.option("--json-output", is_flag=True, help="Output as JSON")
 def risk(symbols, weights, start, end, risk_free_rate, json_output):
     """Analyze portfolio risk metrics."""
+    import pandas as pd
+
     from aurelius.analytics.risk import RiskAnalyzer
     from aurelius.providers.sample import SampleDataProvider
-    import pandas as pd
 
     provider = SampleDataProvider()
     symbol_list = [s.strip() for s in symbols.split(",")]
     end_date = date.fromisoformat(end) if end else date.today()
     start_date = date.fromisoformat(start) if start else end_date - timedelta(days=365)
 
-    console.print(f"\n[bold blue]Aurelius Risk Analysis[/bold blue]")
+    console.print("\n[bold blue]Aurelius Risk Analysis[/bold blue]")
     console.print(f"Symbols: [cyan]{', '.join(symbol_list)}[/cyan]")
     console.print(f"Period: {start_date} to {end_date}\n")
 
@@ -313,17 +329,22 @@ def analyze(symbol, start, end, json_output):
     var = risk.calculate_var(returns, 0.95, "historical", 1, 100_000)
 
     if json_output:
-        click.echo(json.dumps({
-            "symbol": symbol,
-            "total_return": metrics.total_return,
-            "annualized_return": metrics.annualized_return,
-            "sharpe_ratio": metrics.sharpe_ratio,
-            "sortino_ratio": metrics.sortino_ratio,
-            "max_drawdown": metrics.max_drawdown,
-            "volatility": metrics.volatility,
-            "annualized_volatility": metrics.annualized_volatility,
-            "var_95": var.var_value,
-        }, indent=2))
+        click.echo(
+            json.dumps(
+                {
+                    "symbol": symbol,
+                    "total_return": metrics.total_return,
+                    "annualized_return": metrics.annualized_return,
+                    "sharpe_ratio": metrics.sharpe_ratio,
+                    "sortino_ratio": metrics.sortino_ratio,
+                    "max_drawdown": metrics.max_drawdown,
+                    "volatility": metrics.volatility,
+                    "annualized_volatility": metrics.annualized_volatility,
+                    "var_95": var.var_value,
+                },
+                indent=2,
+            )
+        )
         return
 
     table = Table(title=f"Asset Analysis: {symbol}", box=box.ROUNDED)
@@ -377,7 +398,7 @@ def serve(host, port, reload):
     """Start the API server."""
     import uvicorn
 
-    console.print(f"\n[bold blue]Starting Aurelius API[/bold blue]")
+    console.print("\n[bold blue]Starting Aurelius API[/bold blue]")
     console.print(f"Server: http://{host}:{port}")
     console.print(f"Docs: http://{host}:{port}/docs\n")
 

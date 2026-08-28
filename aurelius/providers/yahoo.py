@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import logging
-from datetime import date
+from typing import TYPE_CHECKING
 
-import pandas as pd
+if TYPE_CHECKING:
+    from datetime import date
+
+    import pandas as pd
 from tenacity import retry, stop_after_attempt, wait_exponential
 
 from aurelius.providers.base import MarketDataProvider
@@ -46,17 +49,15 @@ class YahooFinanceProvider(MarketDataProvider):
         """
         try:
             import yfinance as yf
-        except ImportError:
+        except ImportError as e:
             logger.error("yfinance not installed. Run: pip install yfinance")
-            raise
+            raise ImportError("yfinance not installed. Run: pip install yfinance") from e
 
         ticker = yf.Ticker(symbol)
         df = ticker.history(start=start_date, end=end_date, interval=interval)
 
         if df.empty:
-            raise ValueError(
-                f"No data returned for {symbol} from {start_date} to {end_date}"
-            )
+            raise ValueError(f"No data returned for {symbol} from {start_date} to {end_date}")
 
         # Standardize columns
         df = df[["Open", "High", "Low", "Close", "Volume"]].copy()
@@ -75,8 +76,8 @@ class YahooFinanceProvider(MarketDataProvider):
         """Get latest closing price from Yahoo Finance."""
         try:
             import yfinance as yf
-        except ImportError:
-            raise ImportError("yfinance not installed. Run: pip install yfinance")
+        except ImportError as e:
+            raise ImportError("yfinance not installed. Run: pip install yfinance") from e
 
         ticker = yf.Ticker(symbol)
         info = ticker.fast_info
@@ -118,12 +119,15 @@ class YahooFinanceProvider(MarketDataProvider):
             return popular
 
         search_upper = search.upper()
-        return [s for s in popular if search_upper in s["symbol"] or search_upper in s["name"].upper()]
+        return [
+            s for s in popular if search_upper in s["symbol"] or search_upper in s["name"].upper()
+        ]
 
     def is_available(self) -> bool:
         """Check if yfinance is installed and network is reachable."""
         try:
             import yfinance  # noqa: F401
+
             return True
         except ImportError:
             return False

@@ -15,8 +15,12 @@ Parameters:
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
-import pandas as pd
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 from aurelius.backtesting.engine import BacktestStrategy, Order, Position
 from aurelius.models.backtest import SignalType
@@ -44,7 +48,9 @@ class VolatilitySizingStrategy(BacktestStrategy):
     def initialize(self, data: pd.DataFrame) -> None:
         """Pre-compute rolling volatility."""
         returns = data["Close"].pct_change()
-        self.rolling_vol = returns.rolling(window=self.lookback).std() * np.sqrt(ANNUALIZATION_FACTOR)
+        self.rolling_vol = returns.rolling(window=self.lookback).std() * np.sqrt(
+            ANNUALIZATION_FACTOR
+        )
 
     def generate_signals(
         self,
@@ -89,8 +95,7 @@ class VolatilitySizingStrategy(BacktestStrategy):
                 quantity=abs(qty_diff),
                 price=price,
                 reason=(
-                    f"Volatility sizing: target={target_weight:.1%}, "
-                    f"realized_vol={current_vol:.1%}"
+                    f"Volatility sizing: target={target_weight:.1%}, realized_vol={current_vol:.1%}"
                 ),
             )
         elif qty_diff < 0 and not position.is_flat:

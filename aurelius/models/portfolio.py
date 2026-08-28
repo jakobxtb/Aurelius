@@ -10,7 +10,7 @@ from decimal import Decimal
 from pydantic import BaseModel, Field
 
 
-class TradeSide(str, enum.Enum):
+class TradeSide(enum.StrEnum):
     """Trade direction."""
 
     BUY = "buy"
@@ -103,9 +103,7 @@ class Portfolio(BaseModel):
     @property
     def total_pnl(self) -> Decimal:
         """Sum of all unrealized + realized PnL."""
-        return sum(
-            (p.unrealized_pnl + p.realized_pnl for p in self.positions), Decimal("0")
-        )
+        return sum((p.unrealized_pnl + p.realized_pnl for p in self.positions), Decimal("0"))
 
     def recalculate_weights(self) -> None:
         """Recalculate position weights based on current market values."""

@@ -9,7 +9,6 @@ All formulas are documented inline.
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -141,9 +140,7 @@ class RiskAnalyzer:
             return metrics
 
         # Annualized volatility
-        metrics.volatility = float(
-            clean_returns.std() * np.sqrt(ANNUALIZATION_FACTOR)
-        )
+        metrics.volatility = float(clean_returns.std() * np.sqrt(ANNUALIZATION_FACTOR))
 
         # Rolling volatility (annualized)
         if len(clean_returns) >= window:

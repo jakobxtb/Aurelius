@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+import contextlib
 import logging
 from datetime import date, timedelta
 
-import pandas as pd
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
@@ -94,7 +94,11 @@ async def run_backtest(request: BacktestRequest):
 
     try:
         end = date.fromisoformat(request.end_date) if request.end_date else date.today()
-        start = date.fromisoformat(request.start_date) if request.start_date else end - timedelta(days=365)
+        start = (
+            date.fromisoformat(request.start_date)
+            if request.start_date
+            else end - timedelta(days=365)
+        )
 
         # Fetch data
         data = sample_provider.get_historical_prices(request.symbol, start, end)
@@ -104,12 +108,10 @@ async def run_backtest(request: BacktestRequest):
         # Benchmark data
         benchmark_data = None
         if request.benchmark:
-            try:
+            with contextlib.suppress(Exception):
                 benchmark_data = sample_provider.get_historical_prices(
                     request.benchmark, start, end
                 )
-            except Exception:
-                pass
 
         # Configure backtest
         config = BacktestConfig(
@@ -166,7 +168,7 @@ async def run_backtest(request: BacktestRequest):
         raise
     except Exception as e:
         logger.error("Backtest error: %s", e, exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Backtest failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Backtest failed: {e}") from None
 
 
 @router.get("/backtest/compare")
@@ -195,14 +197,16 @@ async def compare_strategies(
                 initial_capital=initial_capital,
             )
             result = await run_backtest(request)
-            results.append({
-                "strategy": name,
-                "total_return": result.total_return,
-                "sharpe_ratio": result.sharpe_ratio,
-                "max_drawdown": result.max_drawdown,
-                "total_trades": result.total_trades,
-                "final_equity": result.final_equity,
-            })
+            results.append(
+                {
+                    "strategy": name,
+                    "total_return": result.total_return,
+                    "sharpe_ratio": result.sharpe_ratio,
+                    "max_drawdown": result.max_drawdown,
+                    "total_trades": result.total_trades,
+                    "final_equity": result.final_equity,
+                }
+            )
         except Exception as e:
             results.append({"strategy": name, "error": str(e)})
 

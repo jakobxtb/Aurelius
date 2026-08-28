@@ -1,12 +1,5 @@
 """Domain models for Aurelius."""
 
-from aurelius.models.portfolio import (
-    Asset,
-    Portfolio,
-    Position,
-    Trade,
-    TradeSide,
-)
 from aurelius.models.analytics import (
     PortfolioMetrics,
     RiskMetrics,
@@ -18,18 +11,25 @@ from aurelius.models.backtest import (
     BacktestTrade,
     Strategy,
 )
+from aurelius.models.portfolio import (
+    Asset,
+    Portfolio,
+    Position,
+    Trade,
+    TradeSide,
+)
 
 __all__ = [
     "Asset",
-    "Portfolio",
-    "Position",
-    "Trade",
-    "TradeSide",
-    "PortfolioMetrics",
-    "RiskMetrics",
-    "VaRResult",
     "BacktestConfig",
     "BacktestResult",
     "BacktestTrade",
+    "Portfolio",
+    "PortfolioMetrics",
+    "Position",
+    "RiskMetrics",
     "Strategy",
+    "Trade",
+    "TradeSide",
+    "VaRResult",
 ]

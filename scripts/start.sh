@@ -28,11 +28,18 @@ echo -e "${NC}"
 
 # Check Python version
 PYTHON_CMD=""
-if command -v python3.11 &>/dev/null; then
-    PYTHON_CMD="python3.11"
-elif command -v python3 &>/dev/null; then
-    PYTHON_CMD="python3"
-else
+for candidate in python3.13 python3.12 python3.11 python3; do
+    if command -v "$candidate" &>/dev/null; then
+        version=$($candidate --version 2>&1 | awk '{print $2}')
+        major=$(echo "$version" | cut -d. -f1)
+        minor=$(echo "$version" | cut -d. -f2)
+        if [ "$major" -ge 3 ] && [ "$minor" -ge 11 ]; then
+            PYTHON_CMD="$candidate"
+            break
+        fi
+    fi
+done
+if [ -z "$PYTHON_CMD" ]; then
     echo -e "${RED}Error: Python 3.11+ not found${NC}"
     echo "Please install Python 3.11 or later"
     exit 1

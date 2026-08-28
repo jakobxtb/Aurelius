@@ -11,7 +11,7 @@ from aurelius.backtesting.strategies import (
 __all__ = [
     "BacktestEngine",
     "BuyAndHoldStrategy",
-    "SMACrossoverStrategy",
     "RSIMeanReversionStrategy",
+    "SMACrossoverStrategy",
     "VolatilitySizingStrategy",
 ]

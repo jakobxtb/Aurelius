@@ -3,15 +3,12 @@
 from __future__ import annotations
 
 import enum
-from datetime import datetime
 from typing import Any
 
 from pydantic import BaseModel, Field
 
-from aurelius.models.portfolio import TradeSide
 
-
-class OrderType(str, enum.Enum):
+class OrderType(enum.StrEnum):
     """Order types for the backtesting engine."""
 
     MARKET = "market"
@@ -20,7 +17,7 @@ class OrderType(str, enum.Enum):
     STOP_LIMIT = "stop_limit"
 
 
-class SignalType(str, enum.Enum):
+class SignalType(enum.StrEnum):
     """Trading signals."""
 
     BUY = "buy"

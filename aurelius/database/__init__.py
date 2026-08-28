@@ -7,7 +7,7 @@ with the sample data provider without any database connection.
 from __future__ import annotations
 
 import logging
-from typing import AsyncGenerator
+from collections.abc import AsyncGenerator
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +23,7 @@ def _ensure_engine():
         return
 
     from aurelius.config import get_settings
+
     settings = get_settings()
 
     db_url = settings.DATABASE_URL
@@ -56,6 +57,7 @@ def _ensure_engine():
 
 class Base:
     """SQLAlchemy declarative base (placeholder)."""
+
     pass
 
 
@@ -63,6 +65,7 @@ def _get_base_class():
     """Get the actual SQLAlchemy DeclarativeBase."""
     try:
         from sqlalchemy.orm import DeclarativeBase
+
         return DeclarativeBase
     except ImportError:
         return Base
@@ -75,9 +78,7 @@ async def get_db() -> AsyncGenerator:
     """
     _ensure_engine()
     if _async_session is None:
-        raise RuntimeError(
-            "Database not available. Start PostgreSQL and configure DATABASE_URL."
-        )
+        raise RuntimeError("Database not available. Start PostgreSQL and configure DATABASE_URL.")
 
     async with _async_session() as session:
         try:
@@ -98,6 +99,7 @@ async def init_db() -> None:
         return
     async with _engine.begin() as conn:
         from sqlalchemy.orm import DeclarativeBase
+
         await conn.run_sync(DeclarativeBase.metadata.create_all)
 
 

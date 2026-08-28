@@ -5,7 +5,6 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import pytest
-from datetime import date, timedelta
 
 
 @pytest.fixture
@@ -66,7 +65,25 @@ def zero_vol_returns() -> pd.Series:
 def sample_portfolio_positions() -> list[dict]:
     """Sample positions for portfolio testing."""
     return [
-        {"symbol": "AAPL", "market_value": 50000, "unrealized_pnl": 5000, "asset_class": "equity", "sector": "Tech"},
-        {"symbol": "MSFT", "market_value": 30000, "unrealized_pnl": 3000, "asset_class": "equity", "sector": "Tech"},
-        {"symbol": "JNJ", "market_value": 20000, "unrealized_pnl": -1000, "asset_class": "equity", "sector": "Healthcare"},
+        {
+            "symbol": "AAPL",
+            "market_value": 50000,
+            "unrealized_pnl": 5000,
+            "asset_class": "equity",
+            "sector": "Tech",
+        },
+        {
+            "symbol": "MSFT",
+            "market_value": 30000,
+            "unrealized_pnl": 3000,
+            "asset_class": "equity",
+            "sector": "Tech",
+        },
+        {
+            "symbol": "JNJ",
+            "market_value": 20000,
+            "unrealized_pnl": -1000,
+            "asset_class": "equity",
+            "sector": "Healthcare",
+        },
     ]

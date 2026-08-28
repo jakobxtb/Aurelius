@@ -5,9 +5,8 @@ from __future__ import annotations
 from datetime import date
 
 import pandas as pd
-import pytest
 
-from aurelius.providers.sample import SampleDataProvider, SAMPLE_ASSETS
+from aurelius.providers.sample import SAMPLE_ASSETS, SampleDataProvider
 
 
 class TestSampleDataProvider:
@@ -87,7 +86,5 @@ class TestSampleDataProvider:
     def test_empty_date_range(self):
         """Empty date range should return empty DataFrame."""
         provider = SampleDataProvider()
-        df = provider.get_historical_prices(
-            "AAPL", date(2023, 12, 31), date(2023, 12, 31)
-        )
+        df = provider.get_historical_prices("AAPL", date(2023, 12, 31), date(2023, 12, 31))
         assert df.empty

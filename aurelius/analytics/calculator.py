@@ -65,9 +65,7 @@ class PortfolioCalculator:
 
         n_years = len(clean_returns) / self.ANNUALIZATION_FACTOR
         if n_years > 0:
-            metrics.annualized_return = float(
-                (1 + metrics.total_return) ** (1 / n_years) - 1
-            )
+            metrics.annualized_return = float((1 + metrics.total_return) ** (1 / n_years) - 1)
 
         # Daily PnL
         metrics.daily_pnl = float(clean_returns.iloc[-1])
@@ -104,9 +102,7 @@ class PortfolioCalculator:
 
         # Calmar ratio
         if metrics.max_drawdown > 0:
-            metrics.calmar_ratio = float(
-                metrics.annualized_return / abs(metrics.max_drawdown)
-            )
+            metrics.calmar_ratio = float(metrics.annualized_return / abs(metrics.max_drawdown))
 
         # Higher moments
         if len(clean_returns) > 2:
@@ -125,9 +121,14 @@ class PortfolioCalculator:
                 bench_var = bench_ret.var()
                 if bench_var > 0:
                     metrics.beta = float(cov_matrix[0, 1] / bench_var)
-                    metrics.alpha = float(
-                        port_ret.mean() - self._daily_rf - metrics.beta * (bench_ret.mean() - self._daily_rf)
-                    ) * self.ANNUALIZATION_FACTOR
+                    metrics.alpha = (
+                        float(
+                            port_ret.mean()
+                            - self._daily_rf
+                            - metrics.beta * (bench_ret.mean() - self._daily_rf)
+                        )
+                        * self.ANNUALIZATION_FACTOR
+                    )
 
                 # Treynor ratio
                 if metrics.beta != 0:
@@ -142,7 +143,9 @@ class PortfolioCalculator:
                 )
                 if metrics.tracking_error > 0:
                     metrics.information_ratio = float(
-                        active_returns.mean() / active_returns.std() * np.sqrt(self.ANNUALIZATION_FACTOR)
+                        active_returns.mean()
+                        / active_returns.std()
+                        * np.sqrt(self.ANNUALIZATION_FACTOR)
                     )
 
         return metrics
@@ -218,9 +221,13 @@ class PortfolioCalculator:
                 # Drawdown recovered
                 periods.append(
                     DrawdownPeriod(
-                        start_date=str(start_idx.date()) if hasattr(start_idx, "date") else str(start_idx),
+                        start_date=str(start_idx.date())
+                        if hasattr(start_idx, "date")
+                        else str(start_idx),
                         end_date=str(date.date()) if hasattr(date, "date") else str(date),
-                        trough_date=str(trough_idx.date()) if hasattr(trough_idx, "date") else str(trough_idx),
+                        trough_date=str(trough_idx.date())
+                        if hasattr(trough_idx, "date")
+                        else str(trough_idx),
                         drawdown_pct=trough_val,
                         duration_days=i - list(drawdown.index).index(start_idx),
                     )
@@ -231,8 +238,12 @@ class PortfolioCalculator:
         if in_drawdown and start_idx is not None:
             periods.append(
                 DrawdownPeriod(
-                    start_date=str(start_idx.date()) if hasattr(start_idx, "date") else str(start_idx),
-                    trough_date=str(trough_idx.date()) if hasattr(trough_idx, "date") else str(trough_idx),
+                    start_date=str(start_idx.date())
+                    if hasattr(start_idx, "date")
+                    else str(start_idx),
+                    trough_date=str(trough_idx.date())
+                    if hasattr(trough_idx, "date")
+                    else str(trough_idx),
                     drawdown_pct=trough_val,
                     duration_days=len(drawdown) - list(drawdown.index).index(start_idx),
                 )

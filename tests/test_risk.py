@@ -16,7 +16,9 @@ class TestVaR:
         """Historical VaR should return a positive dollar amount."""
         analyzer = RiskAnalyzer()
         var = analyzer.calculate_var(
-            sample_returns, confidence_level=0.95, method="historical",
+            sample_returns,
+            confidence_level=0.95,
+            method="historical",
             portfolio_value=100_000,
         )
         assert var.var_value >= 0
@@ -35,7 +37,11 @@ class TestVaR:
         """Parametric VaR should return valid results."""
         analyzer = RiskAnalyzer()
         var = analyzer.calculate_var(
-            sample_returns, 0.95, "parametric", 1, 100_000,
+            sample_returns,
+            0.95,
+            "parametric",
+            1,
+            100_000,
         )
         assert var.var_value >= 0
         assert var.method == "parametric"
@@ -130,7 +136,7 @@ class TestBetaAndCorrelation:
         """Beta with insufficient data should return 0."""
         analyzer = RiskAnalyzer()
         short = pd.Series([0.01, 0.02, -0.01])
-        beta, corr = analyzer.calculate_beta_and_correlation(short, short)
+        beta, _corr = analyzer.calculate_beta_and_correlation(short, short)
         assert beta == 0.0
 
     def test_correlation_matrix(self):
@@ -193,7 +199,9 @@ class TestFullRiskReport:
         analyzer = RiskAnalyzer()
         weights = {"A": 0.5, "B": 0.5}
         report = analyzer.calculate_full_risk_report(
-            sample_returns, weights=weights, portfolio_value=100_000,
+            sample_returns,
+            weights=weights,
+            portfolio_value=100_000,
         )
         assert report.volatility > 0
         assert report.historical_var_95 > 0
@@ -209,6 +217,7 @@ class TestFullRiskReport:
             index=sample_returns.index,
         )
         report = analyzer.calculate_full_risk_report(
-            sample_returns, benchmark_returns=bench,
+            sample_returns,
+            benchmark_returns=bench,
         )
         assert np.isfinite(report.beta)
