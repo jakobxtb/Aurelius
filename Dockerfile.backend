@@ -11,8 +11,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy dependency spec first for layer caching
-COPY pyproject.toml ./
+# Copy dependency spec and README required by the package metadata.
+COPY pyproject.toml README.md ./
 COPY aurelius/__init__.py aurelius/__init__.py
 
 # Install Python dependencies (no dev tools in production)
@@ -29,6 +29,7 @@ COPY --from=builder /install /usr/local
 # Copy application code
 COPY aurelius/ aurelius/
 COPY sample_data/ sample_data/
+COPY README.md README.md
 
 # Create non-root user
 RUN useradd --create-home --shell /bin/bash appuser

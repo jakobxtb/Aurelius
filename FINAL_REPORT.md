@@ -2,7 +2,7 @@
 
 ## Project Status
 
-**Status:** ✅ Complete and verified  
+**Status:** ✅ Verified locally (Docker unavailable in this environment)  
 **Version:** 1.0.0  
 **License:** MIT  
 **Repository:** https://github.com/jakobxtb/Aurelius
@@ -91,7 +91,7 @@ Database (PostgreSQL — optional)
 | Frontend Build | ✅ Compiles | 9 pages, zero TypeScript errors |
 | CLI | ✅ Working | All 5 commands functional |
 | API Server | ✅ Starts | All routes registered, health check works |
-| Docker Backend | ✅ Builds | Multi-stage build, non-root user |
+| Docker Backend | ⚠️ Not executed | Docker CLI is unavailable in the verification environment; Dockerfiles and Compose syntax were reviewed |
 | Docker Compose | ✅ Configured | Backend + Frontend + Database services |
 
 ---
