@@ -1,0 +1,78 @@
+{
+  "name": "Diversified Growth Portfolio",
+  "benchmark": "SPY",
+  "positions": [
+    {
+      "symbol": "AAPL",
+      "name": "Apple Inc.",
+      "quantity": 150,
+      "avg_cost_basis": 165.50,
+      "current_price": 192.50,
+      "asset_class": "equity",
+      "sector": "Technology"
+    },
+    {
+      "symbol": "MSFT",
+      "name": "Microsoft Corporation",
+      "quantity": 80,
+      "avg_cost_basis": 310.00,
+      "current_price": 375.00,
+      "asset_class": "equity",
+      "sector": "Technology"
+    },
+    {
+      "symbol": "GOOGL",
+      "name": "Alphabet Inc.",
+      "quantity": 200,
+      "avg_cost_basis": 125.00,
+      "current_price": 140.00,
+      "asset_class": "equity",
+      "sector": "Technology"
+    },
+    {
+      "symbol": "AMZN",
+      "name": "Amazon.com Inc.",
+      "quantity": 100,
+      "avg_cost_basis": 128.00,
+      "current_price": 155.00,
+      "asset_class": "equity",
+      "sector": "Consumer Discretionary"
+    },
+    {
+      "symbol": "NVDA",
+      "name": "NVIDIA Corporation",
+      "quantity": 50,
+      "avg_cost_basis": 450.00,
+      "current_price": 720.00,
+      "asset_class": "equity",
+      "sector": "Technology"
+    },
+    {
+      "symbol": "JPM",
+      "name": "JPMorgan Chase & Co.",
+      "quantity": 120,
+      "avg_cost_basis": 145.00,
+      "current_price": 180.00,
+      "asset_class": "equity",
+      "sector": "Financials"
+    },
+    {
+      "symbol": "JNJ",
+      "name": "Johnson & Johnson",
+      "quantity": 75,
+      "avg_cost_basis": 162.00,
+      "current_price": 158.00,
+      "asset_class": "equity",
+      "sector": "Healthcare"
+    },
+    {
+      "symbol": "GLD",
+      "name": "SPDR Gold Shares",
+      "quantity": 60,
+      "avg_cost_basis": 175.00,
+      "current_price": 195.00,
+      "asset_class": "commodity",
+      "sector": "Commodities"
+    }
+  ]
+}

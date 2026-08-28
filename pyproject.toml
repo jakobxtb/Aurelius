@@ -1,0 +1,107 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aurelius"
+version = "1.0.0"
+description = "Institutional-grade portfolio intelligence, risk analytics and backtesting"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [
+    {name = "Aurelius Contributors"},
+]
+keywords = ["finance", "portfolio", "risk", "backtesting", "analytics"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = [
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    "sqlalchemy>=2.0.23",
+    "asyncpg>=0.29.0",
+    "psycopg2-binary>=2.9.9",
+    "alembic>=1.13.0",
+    "pandas>=2.1.0",
+    "numpy>=1.26.0",
+    "scipy>=1.11.0",
+    "yfinance>=0.2.31",
+    "httpx>=0.25.0",
+    "python-dotenv>=1.0.0",
+    "click>=8.1.0",
+    "rich>=13.7.0",
+    "tenacity>=8.2.0",
+    "orjson>=3.9.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=4.1.0",
+    "httpx>=0.25.0",
+    "ruff>=0.1.0",
+    "mypy>=1.7.0",
+]
+cli = [
+    "click>=8.1.0",
+    "rich>=13.7.0",
+]
+
+[project.scripts]
+aurelius = "aurelius.cli.main:cli"
+
+[project.urls]
+Homepage = "https://github.com/aurelius/aurelius"
+Repository = "https://github.com/aurelius/aurelius"
+Documentation = "https://github.com/aurelius/aurelius#readme"
+Issues = "https://github.com/aurelius/aurelius/issues"
+
+[tool.setuptools.packages.find]
+include = ["aurelius*"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+select = [
+    "E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM", "TCH", "RUF",
+]
+ignore = [
+    "E501",
+]
+
+[tool.ruff.isort]
+known-first-party = ["aurelius"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "slow: marks tests as slow",
+    "integration: marks integration tests",
+]
+
+[tool.coverage.run]
+source = ["aurelius"]
+omit = ["*/tests/*", "*/cli/*"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 80

@@ -1,0 +1,43 @@
+# Aurelius Backend Dockerfile
+# Multi-stage build for smaller production image
+
+# ---- Build Stage ----
+FROM python:3.11-slim AS builder
+
+WORKDIR /app
+
+# Install build dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy dependency spec first for layer caching
+COPY pyproject.toml ./
+COPY aurelius/__init__.py aurelius/__init__.py
+
+# Install Python dependencies (no dev tools in production)
+RUN pip install --no-cache-dir --prefix=/install .
+
+# ---- Production Stage ----
+FROM python:3.11-slim AS production
+
+WORKDIR /app
+
+# Copy installed packages
+COPY --from=builder /install /usr/local
+
+# Copy application code
+COPY aurelius/ aurelius/
+COPY sample_data/ sample_data/
+
+# Create non-root user
+RUN useradd --create-home --shell /bin/bash appuser
+USER appuser
+
+# Health check using Python (no extra dependencies needed)
+HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" || exit 1
+
+EXPOSE 8000
+
+CMD ["uvicorn", "aurelius.api.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
